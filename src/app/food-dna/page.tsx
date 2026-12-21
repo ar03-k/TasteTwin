@@ -210,13 +210,25 @@ export default function FoodDNAPage() {
         {/* Action Buttons */}
         <div className="mt-8 flex w-full max-w-lg flex-col gap-3">
 
-          <button
-            disabled
-            className="flex items-center justify-center gap-3 rounded-full bg-dark px-8 py-4 font-bold text-white opacity-50"
-          >
-            Find my TasteTwin — Coming soon
-            <ArrowRight size={18} />
-          </button>
+          {!storageError && (
+  <Link
+    href="/twins"
+    className="flex items-center justify-center gap-3 rounded-full bg-dark px-6 py-4 font-bold text-white transition hover:bg-cocoa"
+  >
+    Find my TasteTwin
+    <ArrowRight size={18} />
+  </Link>
+)}
+
+<p className="text-center text-sm text-neutral-600">
+  Try fictional matches on this device or{" "}
+  <Link
+    href="/pilot"
+    className="font-semibold underline"
+  >
+    open the private pilot
+  </Link>.
+</p>
 
           <button
             onClick={handleReset}
@@ -381,7 +393,7 @@ export default function FoodDNAPage() {
       </div>
 
       <p className="mt-10 text-center text-xs text-neutral-400">
-        Your preferences stay on this device during this prototype.
+        Answers stay on this device unless you opt in to the private pilot.
       </p>
 
     </main>

@@ -58,3 +58,14 @@ node_modules/
 out/
 .neon
 /src/generated/prisma/
+
+# Local backups
+.git - Copy/
+*.zip
+
+# Environment variables
+.env
+.env.local
+
+# Generated Prisma files
+/src/generated/prisma

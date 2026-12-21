@@ -1,31 +1,26 @@
 import "server-only";
 
 import { PrismaClient } from "@/generated/prisma/client";
+
 import { PrismaPg } from "@prisma/adapter-pg";
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
+const storage = globalThis as typeof globalThis & {
+  tasteDb?: PrismaClient;
 };
 
-function createPrismaClient() {
-  const connectionString = process.env.DATABASE_URL;
+export function getDb() {
+  const connectionString =
+    process.env.DATABASE_URL;
 
   if (!connectionString) {
-    throw new Error("DATABASE_URL is missing");
+    throw new Error("Missing DATABASE_URL");
   }
 
-  const adapter = new PrismaPg({
-    connectionString,
-  });
-
-  return new PrismaClient({
-    adapter,
-  });
-}
-
-export const prisma =
-  globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
+  return (
+    storage.tasteDb ??= new PrismaClient({
+      adapter: new PrismaPg({
+        connectionString,
+      }),
+    })
+  );
 }

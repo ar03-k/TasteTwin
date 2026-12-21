@@ -2,15 +2,26 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+
+import {
+  ArrowUpRight,
+  Menu,
+  X,
+} from "lucide-react";
+
+import {
+  motion,
+  AnimatePresence,
+} from "framer-motion";
 
 export default function Navbar() {
+
   const [isOpen, setIsOpen] = useState(false);
 
   const links = [
     { name: "Home", href: "/" },
     { name: "How it works", href: "/#how-it-works" },
+    { name: "My matches", href: "/twins" },
     { name: "About", href: "/#about" },
   ];
 
@@ -20,6 +31,7 @@ export default function Navbar() {
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
 
         {/* Logo */}
+
         <Link
           href="/"
           onClick={() => setIsOpen(false)}
@@ -29,6 +41,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
+
         <div className="hidden items-center gap-8 md:flex">
 
           {links.map((link) => (
@@ -43,7 +56,8 @@ export default function Navbar() {
 
         </div>
 
-        {/* Desktop CTA */}
+        {/* Desktop Button */}
+
         <Link
           href="/food-dna"
           className="hidden items-center gap-2 rounded-full bg-dark px-5 py-3 text-sm font-semibold text-white transition hover:bg-cocoa md:flex"
@@ -53,6 +67,7 @@ export default function Navbar() {
         </Link>
 
         {/* Mobile Menu Button */}
+
         <button
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close menu" : "Open menu"}
@@ -66,7 +81,9 @@ export default function Navbar() {
       </nav>
 
       {/* Mobile Dropdown */}
+
       <AnimatePresence>
+
         {isOpen && (
           <motion.div
             id="mobile-menu"
@@ -105,6 +122,7 @@ export default function Navbar() {
 
           </motion.div>
         )}
+
       </AnimatePresence>
 
     </header>
