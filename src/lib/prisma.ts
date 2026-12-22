@@ -9,18 +9,15 @@ const storage = globalThis as typeof globalThis & {
 };
 
 export function getDb() {
-  const connectionString =
-    process.env.DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL;
 
   if (!connectionString) {
     throw new Error("Missing DATABASE_URL");
   }
 
-  return (
-    storage.tasteDb ??= new PrismaClient({
-      adapter: new PrismaPg({
-        connectionString,
-      }),
-    })
-  );
+  return (storage.tasteDb ??= new PrismaClient({
+    adapter: new PrismaPg({
+      connectionString,
+    }),
+  }));
 }

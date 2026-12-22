@@ -1,244 +1,88 @@
-import { auth } from "@clerk/nextjs/server";
-
-import { parseAnswers } from "@/lib/matching";
-
-import {
-  NextResponse,
-  connection,
-} from "next/server";
-
-import { getDb } from "@/lib/prisma";
-
-export async function GET() {
-
+import { auth, currentUser } from "@clerk/nextjs/server";
+import { connection } from "next/server";
+import { profileRequest, AccessError } from "@/lib/profiles";
+import { Problem } from "@/lib/club";
+const response = (body: object, status = 200) =>
+  Response.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+const error = (message: string, status: number) =>
+  response({ success: false, message }, status);
+async function handle(req: Request) {
   await connection();
-
+  if (
+    !process.env.DATABASE_URL ||
+    !process.env.CLERK_SECRET_KEY ||
+    !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+  )
+    return error("Sign-in needs a database and Clerk keys.", 503);
+  const writing = req.method !== "GET";
+  if (
+    writing &&
+    (req.headers.get("origin") !==
+      (process.env.APP_ORIGIN?.replace(/\/$/, "") ||
+        new URL(req.url).protocol + "//" + req.headers.get("host")) ||
+      req.headers.get("x-tastetwin") !== "pilot")
+  )
+    return error("Use the pilot page to make changes.", 403);
   try {
-
-    // Check authentication
-
     const { userId } = await auth();
-
-    if (!userId) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "You are not logged in",
-        },
-        { status: 401 }
-      );
-    }
-
-    // Check pilot access
-
-    const approvedUsers = (
-      process.env.PILOT_USER_IDS ?? ""
-    )
+    if (!userId) return error("Sign in first.", 401);
+    const approved = (process.env.PILOT_USER_IDS || "")
       .split(",")
-      .map((id) => id.trim())
+      .map((x) => x.trim())
       .filter(Boolean);
-
-    if (!approvedUsers.includes(userId)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "You are not approved for the pilot",
-        },
-        { status: 403 }
-      );
-    }
-
-    // Connect to database
-
-    const db = getDb();
-
-    // Search for the user's Food DNA profile
-
-    const profile = await db.tasteProfile.findUnique({
-      where: {
-        clerkId: userId,
-      },
-
-      select: {
-        preferences: true,
-        discoverable: true,
-        createdAt: true,
-      },
-    });
-
-    // Return result
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Database connected successfully",
-        hasProfile: Boolean(profile),
-        profile,
-      },
-      {
-        status: 200,
-        headers: {
-          "Cache-Control": "private, no-store",
-        },
-      }
-    );
-
-  } catch (error) {
-
-    console.error("Profile lookup error:", error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Unable to retrieve profile",
-      },
-      { status: 500 }
-    );
-
-  }
-
-}
-export async function POST(request: Request) {
-
-  try {
-
-    // Check authentication
-
-    const { userId } = await auth();
-
-    if (!userId) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "You are not logged in",
-        },
-        { status: 401 }
-      );
-    }
-
-    // Check pilot access
-
-    const approvedUsers = (
-      process.env.PILOT_USER_IDS ?? ""
+    if (req.method === "DELETE")
+      return response(await profileRequest(userId, approved, { op: "delete" }));
+    if (writing && Number(req.headers.get("content-length")) > 8192)
+      return error("Request too large.", 413);
+    const action = writing ? await req.json().catch(() => null) : undefined;
+    if (
+      writing &&
+      (!action ||
+        typeof action.op !== "string" ||
+        action.op === "delete" ||
+        (action.id !== undefined && typeof action.id !== "string"))
     )
-      .split(",")
-      .map((id) => id.trim())
-      .filter(Boolean);
-
-    if (!approvedUsers.includes(userId)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "You are not approved for the pilot",
-        },
-        { status: 403 }
-      );
+      return error("Invalid action.", 400);
+    // Sessions authenticate reads. Check the verified address before any write to avoid a Clerk admin call on every poll.
+    if (writing) {
+      const user = await currentUser();
+      if (user?.primaryEmailAddress?.verification?.status !== "verified")
+        return error("Verify your primary email in Clerk.", 403);
     }
-
-    // Validate the request
-
-    if (
-      request.headers.get("origin") !==
-        new URL(request.url).origin ||
-      request.headers.get("x-tastetwin") !== "pilot"
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Invalid request",
-        },
-        { status: 403 }
-      );
-    }
-
-    // Receive data from frontend
-
-    const body = await request.json().catch(() => null);
-
-    const preferences = parseAnswers(
-      body?.preferences
+    const incoming = req.headers.get("x-tastetwin-invite") || undefined;
+    if (incoming && !/^[a-f0-9-]{36}$/i.test(incoming))
+      return error("Invalid invite.", 400);
+    const localCheck =
+      !process.env.VERCEL &&
+      !process.env.APP_ORIGIN &&
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(
+        new URL(req.url).origin,
+      ) &&
+      /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.get("host") || "");
+    return response(
+      await profileRequest(
+        userId,
+        approved,
+        action,
+        Date.now(),
+        incoming,
+        localCheck,
+      ),
     );
-
-    // Validate quiz answers
-
-    if (!preferences) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Invalid food preferences",
-        },
-        { status: 400 }
-      );
-    }
-
-    // Check consent
-
-    if (
-      body.adult !== true ||
-      body.consent !== true
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Please confirm age and consent",
-        },
-        { status: 400 }
-      );
-    }
-
-    // Connect to Neon
-
-    const db = getDb();
-
-    // Create or update profile
-
-    const profile = await db.tasteProfile.upsert({
-
-      where: {
-        clerkId: userId,
-      },
-
-      create: {
-        clerkId: userId,
-        preferences,
-        adult: true,
-        discoverable: false,
-      },
-
-      update: {
-        preferences,
-        adult: true,
-      },
-
-      select: {
-        id: true,
-        preferences: true,
-        updatedAt: true,
-      },
-
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Food DNA saved successfully",
-        profile,
-      },
-      { status: 200 }
+  } catch (e) {
+    if (e instanceof AccessError) return error(e.message, 403);
+    if (e instanceof Problem) return error(e.message, 400);
+    console.error(
+      "Pilot request failed",
+      e instanceof Error ? e.name : "Unknown error",
     );
-
-  } catch (error) {
-
-    console.error("Profile saving error:", error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Unable to save Food DNA",
-      },
-      { status: 500 }
+    return error(
+      "Could not confirm the update. Refresh and check your database connection and migrations.",
+      503,
     );
-
   }
-
 }
+export { handle as GET, handle as POST, handle as DELETE };

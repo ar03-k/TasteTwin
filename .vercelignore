@@ -1,0 +1,11 @@
+.env
+.env.*
+.git - Copy/
+*.zip
+*.log
+docs/
+TasteTwin-Demo.html
+*.mp4
+node_modules/
+.next/
+src/generated/

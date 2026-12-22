@@ -1,9 +1,6 @@
 import { questions, type FoodAnswers } from "@/data/questions";
-import { getPersonality } from "@/lib/personality";
 
-export function parseAnswers(
-  input: unknown
-): FoodAnswers | null {
+export function parseAnswers(input: unknown): FoodAnswers | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return null;
   }
@@ -15,10 +12,7 @@ export function parseAnswers(
   for (const question of questions) {
     const answer = data[question.id];
 
-    if (
-      typeof answer !== "string" ||
-      !question.options.includes(answer)
-    ) {
+    if (typeof answer !== "string" || !question.options.includes(answer)) {
       return null;
     }
 
@@ -52,14 +46,8 @@ type Factor = keyof typeof weights;
 
 const factors = Object.keys(weights) as Factor[];
 
-function similarity(
-  key: Factor,
-  first: string,
-  second: string
-) {
-  const options = questions.find(
-    (question) => question.id === key
-  )!.options;
+function similarity(key: Factor, first: string, second: string) {
+  const options = questions.find((question) => question.id === key)!.options;
 
   const firstIndex = options.indexOf(first);
   const secondIndex = options.indexOf(second);
@@ -87,16 +75,9 @@ function similarity(
   return 0;
 }
 
-export function calculateCompatibility(
-  user: FoodAnswers,
-  peer: FoodAnswers
-) {
+export function calculateCompatibility(user: FoodAnswers, peer: FoodAnswers) {
   const breakdown = factors.map((key) => {
-    const fraction = similarity(
-      key,
-      user[key],
-      peer[key]
-    );
+    const fraction = similarity(key, user[key], peer[key]);
 
     return {
       label: labels[key],
@@ -104,11 +85,7 @@ export function calculateCompatibility(
       max: weights[key],
 
       shared:
-        fraction === 1
-          ? user[key]
-          : fraction === 0.5
-            ? "Nearby range"
-            : "",
+        fraction === 1 ? user[key] : fraction === 0.5 ? "Nearby range" : "",
     };
   });
 
@@ -117,10 +94,7 @@ export function calculateCompatibility(
     .map((item) => `${item.label} · ${item.shared}`);
 
   const score = Math.round(
-    breakdown.reduce(
-      (total, item) => total + item.points,
-      0
-    )
+    breakdown.reduce((total, item) => total + item.points, 0),
   );
 
   return {
@@ -135,25 +109,11 @@ export type Candidate = {
   preferences: FoodAnswers;
 };
 
-export function findTasteTwins(
-  user: FoodAnswers,
-  candidates: Candidate[]
-) {
-  return candidates
-    .map(({ alias, preferences }) => ({
-      alias,
-      personality: getPersonality(preferences).name,
-      ...calculateCompatibility(user, preferences),
-    }))
-    .filter((match) => match.score >= 30)
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        a.alias.localeCompare(b.alias)
-    )
-    .slice(0, 3);
+// A Blend score is never used to decide Twin eligibility.
+export function identical(a: FoodAnswers, b: FoodAnswers) {
+  return (
+    !!parseAnswers(a) &&
+    !!parseAnswers(b) &&
+    questions.every((q) => a[q.id] === b[q.id] && !a[q.id].startsWith("Other"))
+  );
 }
-
-export type Match = ReturnType<
-  typeof findTasteTwins
->[number];

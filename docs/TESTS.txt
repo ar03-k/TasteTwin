@@ -1,0 +1,62 @@
+TasteTwin | Database-wide discovery | 22 December 2026
+Node.js 24.24.0, Next.js 16.5.1, Prisma 7.10.1, local PostgreSQL and Chromium
+
+Selected output from npm test, npm run build and production server checks
+npm run lint passed with no lint diagnostics.
+✔ order aggregates reproduce sample profile, 95% friend is not a Twin (2.532699ms)
+✔ 100% blend cannot bypass diet or unresolved Other responses (0.251254ms)
+✔ private by default, mutual consent, one Twin, hiding severs link (1.911247ms)
+✔ expired invitation, self acceptance and replay fail (0.436163ms)
+✔ lower price ceiling and two distinct confirmations required (31.066339ms)
+✔ Swiggy MCP initialise, session and tool contract with mock transport (10.737227ms)
+✔ A private Blend supports shared picks and personal bookmarks but no dining operations (3.012397ms)
+✔ December in India gates Twin discovery but never blocks friend invitations (0.620026ms)
+✔ declining prevents an immediate rematch and a third account cannot accept (0.848504ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 275.847999
+✓ Running next.config.ts took 37ms
+✓ Compiled successfully in 1187ms
+✓ Generating static pages using 8 workers (11/11) in 409ms
+PASS live redirects /blend and /twins, legacy /demo, clear missing-credentials state
+PASS offline APIs return 503 and no-store, no simulation
+PASS mobile quiz and session-only draft, no JavaScript errors
+
+Integration tests on disposable PostgreSQL, including two unlinked saved profiles
+Applying migration `20261220064916_init`
+Applying migration `20261221180000_dining_links`
+Applying migration `20261221232000_blend_picks`
+Applying migration `20261222053000_invited_members`
+All migrations have been successfully applied.
+PASS two identical accounts across the database, no invite, anonymous 8/8, local hint, concurrent request, mutual reveal, busy and 7/8 exclusions
+PASS private save, read, allowlist, exact match, mutual consent and hide
+PASS update, concurrent invite claim, pick sharing, private bookmarks and account deletion
+PASS optional nickname visible only on connected link, reset to alias
+PASS invite-only enrollment, single-use concurrent onboarding, replay rejection and host-only admission
+PASS requests respect both profiles, only the matched user accepts, saved profiles survive host list changes
+PASS test profiles removed
+
+Browser tests in a separate build with a substitute for Clerk authentication only.
+An existing second account was saved in the local database outside the host list.
+The actual matching logic, HTTP calls, database, controls and 10-second refresh were exercised.
+✓ Running next.config.ts took 458ms
+✓ Compiled successfully in 3.5s
+✓ Generating static pages using 8 workers (11/11) in 361ms
+Applying migration `20261220064916_init`
+Applying migration `20261221180000_dining_links`
+Applying migration `20261221232000_blend_picks`
+Applying migration `20261222053000_invited_members`
+All migrations have been successfully applied.
+PASS host and new member, one-use invite through reload and quiz, automatic 95% result in both sessions
+PASS replay denial, actual picks, same dish at different restaurants, private bookmark after reload
+PASS existing 8/8 duplicate signalled locally without exposing alias or invitation, 7/8 avoided
+PASS existing unrelated second profile, enable discovery without invite, live 8/8 on both, real nicknames only after acceptance
+PASS Twin-only plan with real time, user venue, estimate and second person agreement
+PASS desktop and mobile, opt-in and deletion for three browser identities on PostgreSQL
+
+No test identity mechanism, credentials, generated files or dependency folders are included in the package. The user's remote Neon branch, Clerk sign-in and live Swiggy services were not tested. The database schema, four migrations and dependency files are unchanged.

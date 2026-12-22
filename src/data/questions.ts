@@ -31,12 +31,7 @@ export const questions = [
     id: "spice",
     title: "How much spice can you handle?",
     subtitle: "Be honest. Nobody's judging.",
-    options: [
-      "Mild",
-      "Medium",
-      "Spicy",
-      "Extra spicy",
-    ],
+    options: ["Mild", "Medium", "Spicy", "Extra spicy"],
   },
   {
     id: "diet",
@@ -54,24 +49,13 @@ export const questions = [
     id: "budget",
     title: "What's your usual food outing budget?",
     subtitle: "Good food doesn't have to be expensive.",
-    options: [
-      "Under ₹150",
-      "₹150–299",
-      "₹300–499",
-      "₹500 or more",
-    ],
+    options: ["Under ₹150", "₹150–299", "₹300–499", "₹500 or more"],
   },
   {
     id: "time",
     title: "When do your cravings hit hardest?",
     subtitle: "Everyone has their food hour.",
-    options: [
-      "Breakfast",
-      "Lunch",
-      "Evening snacks",
-      "Dinner",
-      "Late night",
-    ],
+    options: ["Breakfast", "Lunch", "Evening snacks", "Dinner", "Late night"],
   },
   {
     id: "experience",

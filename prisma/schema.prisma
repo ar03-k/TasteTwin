@@ -13,7 +13,30 @@ model TasteProfile {
   preferences  Json
   adult        Boolean
   discoverable Boolean  @default(false)
+  savedPicks   String[] @default([])
+  recapYear    Int?
+  invitedBy    String?
+  nickname     String?
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([invitedBy])
+}
+
+model DiningLink {
+  id        String  @id
+  owner     String
+  guest     String?
+  ownerPick String?
+  guestPick String?
+  kind      String
+  status    String
+  created   String
+  proposal  String?
+  proposer  String?
+  agreed    Boolean @default(false)
+
+  @@index([owner])
+  @@index([guest])
 }
